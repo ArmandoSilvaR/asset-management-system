@@ -1,0 +1,11 @@
+{
+  "new": {
+    "prompt": "Act as OpenSpec. Generate a proposal with Description, Design and Tasks for this Node.js + Vue asset management system.",
+    "context": "Include .openspec/standards.md"
+  },
+  "apply": {
+    "prompt": "Implement the active specification. Generate backend and frontend code, routes, services, components and tests.",
+    "context": "Use the active specification and current codebase"
+  }
+}
+

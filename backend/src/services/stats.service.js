@@ -1,0 +1,50 @@
+import { db } from '../database/db.js';
+
+export function getDashboardStats() {
+  const assets = db.data.assets ?? [];
+  const employees = db.data.employees ?? [];
+  const departments = db.data.departments ?? [];
+  const logs = db.data.logs ?? [];
+
+  const totalAssets = assets.length;
+  const totalEmployees = employees.length;
+  const totalDepartments = departments.length;
+  
+  const totalValue = assets.reduce((sum, asset) => sum + (Number(asset.cost) || 0), 0);
+
+  const assetsByStatus = {
+    available: 0,
+    assigned: 0,
+    maintenance: 0,
+    retired: 0
+  };
+
+  for (const asset of assets) {
+    if (assetsByStatus[asset.status] !== undefined) {
+      assetsByStatus[asset.status]++;
+    } else {
+      assetsByStatus[asset.status] = 1;
+    }
+  }
+
+  const recentActivity = logs.slice(0, 10).map(log => {
+    // try to resolve user email if possible, else just return the log
+    const user = (db.data.users ?? []).find(u => u.id === log.actorUserId);
+    return {
+      id: log.id,
+      action: log.action,
+      actorEmail: user ? user.email : 'System',
+      metadata: log.metadata,
+      createdAt: log.createdAt
+    };
+  });
+
+  return {
+    totalAssets,
+    totalEmployees,
+    totalDepartments,
+    totalValue,
+    assetsByStatus,
+    recentActivity
+  };
+}

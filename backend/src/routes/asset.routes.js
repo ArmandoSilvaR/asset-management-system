@@ -6,6 +6,7 @@ import {
   assetIdParamValidator,
   createAssetValidator,
   updateAssetValidator,
+  assignAssetValidator,
 } from '../validators/asset.validator.js';
 import {
   createAssetController,
@@ -13,6 +14,8 @@ import {
   getAssetController,
   listAssetsController,
   updateAssetController,
+  assignAssetController,
+  getAssetHistoryController,
 } from '../controllers/asset.controller.js';
 
 const router = Router();
@@ -24,6 +27,15 @@ router.get(
   assetIdParamValidator,
   validate,
   asyncHandler(getAssetController),
+);
+
+router.get(
+  '/:id/history',
+  requireAuth,
+  requireRole('admin', 'manager'),
+  assetIdParamValidator,
+  validate,
+  asyncHandler(getAssetHistoryController),
 );
 
 router.post(
@@ -52,6 +64,16 @@ router.delete(
   assetIdParamValidator,
   validate,
   asyncHandler(deleteAssetController),
+);
+
+router.post(
+  '/:id/assign',
+  requireAuth,
+  requireRole('admin'),
+  assetIdParamValidator,
+  assignAssetValidator,
+  validate,
+  asyncHandler(assignAssetController),
 );
 
 export default router;

@@ -61,3 +61,32 @@ export async function deleteAssetController(req, res) {
   res.status(204).send();
 }
 
+export async function assignAssetController(req, res) {
+  const asset = await assetService.assignAsset(req.params.id, req.body);
+  if (!asset) {
+    const err = new Error('Asset not found');
+    err.statusCode = 404;
+    throw err;
+  }
+  
+  await createLog({
+    actorUserId: req.user?.id ?? null,
+    action: 'asset.assigned',
+    metadata: {
+      assetId: asset.id,
+      serialNumber: asset.serialNumber,
+      employeeId: req.body.employeeId ?? null,
+      deptId: req.body.deptId ?? null,
+      notes: req.body.notes ?? null,
+      status: asset.status
+    },
+  });
+  res.json({ data: asset });
+}
+
+export async function getAssetHistoryController(req, res) {
+  const history = await assetService.getAssetHistory(req.params.id);
+  res.json({ data: history });
+}
+
+

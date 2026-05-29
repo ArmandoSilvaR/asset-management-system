@@ -20,6 +20,8 @@ export const createAssetValidator = [
   body('location.site').isString().trim().notEmpty(),
   body('location.area').optional({ nullable: true }).isString().trim(),
   body('location.room').optional({ nullable: true }).isString().trim(),
+  body('assignedToEmployeeId').optional({ nullable: true }).isString().trim(),
+  body('assignedToDeptId').optional({ nullable: true }).isString().trim(),
 ];
 
 export const updateAssetValidator = [
@@ -38,5 +40,14 @@ export const updateAssetValidator = [
   body('location.site').optional().isString().trim().notEmpty(),
   body('location.area').optional({ nullable: true }).isString().trim(),
   body('location.room').optional({ nullable: true }).isString().trim(),
+  body('assignedToEmployeeId').optional({ nullable: true }).isString().trim(),
+  body('assignedToDeptId').optional({ nullable: true }).isString().trim(),
 ];
+
+export const assignAssetValidator = [
+  body('employeeId').optional({ nullable: true }).isString().trim(),
+  body('deptId').optional({ nullable: true }).isString().trim(),
+  body('notes').optional({ nullable: true }).isString().trim(),
+];
+
 

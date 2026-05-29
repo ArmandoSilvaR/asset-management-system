@@ -24,3 +24,13 @@ export async function deleteAsset(id) {
   await api.delete(`/assets/${id}`);
 }
 
+export async function assignAsset(id, payload) {
+  const res = await api.post(`/assets/${id}/assign`, payload);
+  return res.data.data;
+}
+
+export async function getAssetHistory(id) {
+  const res = await api.get(`/assets/${id}/history`);
+  return res.data.data;
+}
+

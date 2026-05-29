@@ -4,6 +4,7 @@ import assetRoutes from './routes/asset.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import docsRoutes from './routes/docs.routes.js';
 import userRoutes from './routes/user.routes.js';
+import statsRoutes from './routes/stats.routes.js';
 import departmentRoutes from './routes/department.routes.js';
 import employeeRoutes from './routes/employee.routes.js';
 import { notFoundHandler } from './middleware/notFound.middleware.js';
@@ -23,6 +24,7 @@ app.use('/api/assets', assetRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/departments', departmentRoutes);
 app.use('/api/employees', employeeRoutes);
+app.use('/api/stats', statsRoutes);
 app.use('/api/docs', docsRoutes);
 
 app.use(notFoundHandler);

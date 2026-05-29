@@ -38,6 +38,8 @@ export async function createAsset(input) {
     serialNumber,
     status: input.status,
     assignedTo: input.assignedTo ?? null,
+    assignedToEmployeeId: input.assignedToEmployeeId ?? null,
+    assignedToDeptId: input.assignedToDeptId ?? null,
     purchaseDate: input.purchaseDate,
     cost: input.cost,
     warranty: input.warranty ?? null,
@@ -95,4 +97,50 @@ export async function deleteAsset(id) {
   await db.write();
   return true;
 }
+
+export async function assignAsset(id, { employeeId, deptId, notes }) {
+  const assets = db.data.assets ?? [];
+  const idx = assets.findIndex((a) => a.id === id);
+  if (idx === -1) return null;
+
+  const asset = { ...assets[idx] };
+  asset.assignedToEmployeeId = employeeId ?? null;
+  asset.assignedToDeptId = deptId ?? null;
+  asset.assignmentNotes = notes ?? null;
+  asset.assignedAt = (employeeId || deptId) ? nowIso() : null;
+  
+  if (employeeId || deptId) {
+    asset.status = 'assigned';
+  } else {
+    asset.status = 'available';
+  }
+  
+  asset.updatedAt = nowIso();
+
+  const nextAssets = assets.slice();
+  nextAssets[idx] = asset;
+  db.data.assets = nextAssets;
+  await db.write();
+
+  return asset;
+}
+
+export async function getAssetHistory(id) {
+  const logs = db.data.logs ?? [];
+  const users = db.data.users ?? [];
+  
+  const assetLogs = logs.filter(log => log.metadata?.assetId === id);
+  
+  return assetLogs.map(log => {
+    const user = users.find(u => u.id === log.actorUserId);
+    return {
+      id: log.id,
+      action: log.action,
+      actorEmail: user ? user.email : 'System',
+      metadata: log.metadata,
+      createdAt: log.createdAt
+    };
+  }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+}
+
 

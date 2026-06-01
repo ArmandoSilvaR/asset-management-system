@@ -1,5 +1,6 @@
 import * as assetService from '../services/asset.service.js';
 import { createLog } from '../services/log.service.js';
+import { createNotification } from '../services/notification.service.js';
 
 export async function listAssetsController(_req, res) {
   const assets = await assetService.listAssets();
@@ -34,6 +35,18 @@ export async function updateAssetController(req, res) {
     err.statusCode = 404;
     throw err;
   }
+  
+  // Real-time critical notification if retired
+  if (before?.status !== 'retired' && asset.status === 'retired') {
+    await createNotification({
+      title: 'Activo Retirado ⚠️',
+      message: `El activo "${asset.name}" (Serie: ${asset.serialNumber}) ha sido RETIRADO del inventario.`,
+      type: 'critical',
+      targetRole: 'admin',
+      metadata: { assetId: asset.id }
+    }).catch(err => console.error('Failed to create retired notification:', err));
+  }
+
   await createLog({
     actorUserId: req.user?.id ?? null,
     action: 'asset.updated',
@@ -69,6 +82,17 @@ export async function assignAssetController(req, res) {
     throw err;
   }
   
+  // Real-time critical notification if high-value asset assigned
+  if (asset.cost >= 20000 && asset.status === 'assigned') {
+    await createNotification({
+      title: 'Asignación de Alto Valor 💎',
+      message: `El activo de alto valor "${asset.name}" (Serie: ${asset.serialNumber}, Costo: $${asset.cost}) fue asignado.`,
+      type: 'critical',
+      targetRole: 'admin',
+      metadata: { assetId: asset.id }
+    }).catch(err => console.error('Failed to create assignment notification:', err));
+  }
+
   await createLog({
     actorUserId: req.user?.id ?? null,
     action: 'asset.assigned',

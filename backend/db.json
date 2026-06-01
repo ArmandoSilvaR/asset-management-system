@@ -1,10 +1,63 @@
 {
-  "users": [],
+  "users": [
+    {
+      "id": "a9ddc4c5-a14c-4798-bb14-a66cda8f92ab",
+      "email": "user@example.com",
+      "passwordHash": "$2b$10$ybJqf9RstpqVvenfy0yPjeLyAEwHgzKF/7AC0PM5M3L7vdSiaybrm",
+      "role": "user",
+      "isActive": true,
+      "createdAt": "2026-06-01T03:05:49.775Z",
+      "updatedAt": "2026-06-01T03:05:49.775Z",
+      "lastLoginAt": null
+    },
+    {
+      "id": "825f24a6-856e-4ee1-a668-6dd7387598e4",
+      "email": "tech@example.com",
+      "passwordHash": "$2b$10$Qs.tfzjFaGMmpNbmr7jV6OzxuMauXBcM2mjWcAUIGa/Lcpbn/JAQe",
+      "role": "tech",
+      "isActive": true,
+      "createdAt": "2026-06-01T03:05:49.706Z",
+      "updatedAt": "2026-06-01T03:05:49.706Z",
+      "lastLoginAt": null
+    },
+    {
+      "id": "3f1aef60-b3ec-40a5-9350-bc87a7392f4d",
+      "email": "manager@example.com",
+      "passwordHash": "$2b$10$DI8TisNPqdbhyQUzNeg0YOgfiki9oXtI8lYHpxNUBCr2ejXhF4EFW",
+      "role": "manager",
+      "isActive": true,
+      "createdAt": "2026-06-01T03:05:49.638Z",
+      "updatedAt": "2026-06-01T03:05:49.638Z",
+      "lastLoginAt": null
+    },
+    {
+      "id": "f09047f0-18aa-4636-921d-9a3ee9c4f2e9",
+      "email": "admin@example.com",
+      "passwordHash": "$2b$10$mRCHzyY8Sys/fH149uRAz.cBNPq7n2V6PLLgKY2wGMtHG3qAbXOYe",
+      "role": "admin",
+      "isActive": true,
+      "createdAt": "2026-06-01T03:05:49.547Z",
+      "updatedAt": "2026-06-01T03:05:49.547Z",
+      "lastLoginAt": null
+    }
+  ],
   "assets": [],
   "departments": [],
-  "employees": [],
   "maintenances": [],
   "tickets": [],
   "notifications": [],
-  "logs": []
+  "logs": [
+    {
+      "id": "86be91b7-9fdc-4680-a456-aca84d9b3109",
+      "actorUserId": null,
+      "action": "auth.login.failed",
+      "metadata": {
+        "email": "carlos@gmail.com",
+        "ip": "::1",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36 Edg/148.0.0.0"
+      },
+      "createdAt": "2026-06-01T02:53:32.681Z"
+    }
+  ],
+  "employees": []
 }

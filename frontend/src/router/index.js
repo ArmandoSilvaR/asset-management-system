@@ -7,6 +7,11 @@ import AssetsView from '../views/AssetsView.vue';
 import AssetEditView from '../views/AssetEditView.vue';
 import AdminDepartmentsView from '../views/AdminDepartmentsView.vue';
 import AdminEmployeesView from '../views/AdminEmployeesView.vue';
+import MaintenancesView from '../views/MaintenancesView.vue';
+import NotificationsView from '../views/NotificationsView.vue';
+import ReportsView from '../views/ReportsView.vue';
+import AdminLogsView from '../views/AdminLogsView.vue';
+
 
 const router = createRouter({
   history: createWebHistory(),
@@ -38,11 +43,32 @@ const router = createRouter({
       meta: { requiresAuth: true, roles: ['admin', 'manager'] },
     },
     {
+      path: '/maintenances',
+      name: 'maintenances',
+      component: MaintenancesView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/notifications',
+      name: 'notifications',
+      component: NotificationsView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/reports',
+      name: 'reports',
+      component: ReportsView,
+      meta: { requiresAuth: true, roles: ['admin', 'manager'] },
+    },
+    {
       path: '/admin/users',
       name: 'admin-users',
       component: AdminUsersView,
       meta: { requiresAuth: true, roles: ['admin'] },
     },
+
+
+
     {
       path: '/admin/departments',
       name: 'admin-departments',
@@ -53,6 +79,12 @@ const router = createRouter({
       path: '/admin/employees',
       name: 'admin-employees',
       component: AdminEmployeesView,
+      meta: { requiresAuth: true, roles: ['admin'] },
+    },
+    {
+      path: '/admin/logs',
+      name: 'admin-logs',
+      component: AdminLogsView,
       meta: { requiresAuth: true, roles: ['admin'] },
     },
   ],

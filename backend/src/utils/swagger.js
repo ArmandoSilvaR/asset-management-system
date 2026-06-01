@@ -172,6 +172,51 @@ export const swaggerSpec = swaggerJSDoc({
             },
           },
         },
+        Maintenance: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            assetId: { type: 'string' },
+            title: { type: 'string' },
+            type: { type: 'string', enum: ['preventive', 'corrective', 'predictive', 'upgrade', 'other'] },
+            scheduledDate: { type: 'string' },
+            completedDate: { type: ['string', 'null'] },
+            status: { type: 'string', enum: ['scheduled', 'in_progress', 'completed', 'cancelled'] },
+            description: { type: ['string', 'null'] },
+            cost: { type: 'number' },
+            technician: { type: ['string', 'null'] },
+            createdAt: { type: 'string' },
+            updatedAt: { type: 'string' },
+          },
+        },
+        CreateMaintenanceRequest: {
+          type: 'object',
+          required: ['assetId', 'title', 'type', 'scheduledDate'],
+          properties: {
+            assetId: { type: 'string' },
+            title: { type: 'string' },
+            type: { type: 'string', enum: ['preventive', 'corrective', 'predictive', 'upgrade', 'other'] },
+            scheduledDate: { type: 'string' },
+            description: { type: 'string' },
+            cost: { type: 'number' },
+            technician: { type: 'string' },
+          },
+        },
+        UpdateMaintenanceRequest: {
+          type: 'object',
+          properties: {
+            assetId: { type: 'string' },
+            title: { type: 'string' },
+            type: { type: 'string', enum: ['preventive', 'corrective', 'predictive', 'upgrade', 'other'] },
+            scheduledDate: { type: 'string' },
+            completedDate: { type: 'string' },
+            status: { type: 'string', enum: ['scheduled', 'in_progress', 'completed', 'cancelled'] },
+            description: { type: 'string' },
+            cost: { type: 'number' },
+            technician: { type: 'string' },
+            postMaintenanceStatus: { type: 'string', enum: ['available', 'retired'] },
+          },
+        },
       },
     },
     security: [],
@@ -488,6 +533,216 @@ export const swaggerSpec = swaggerJSDoc({
             422: { description: 'Validation failed', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
           },
         },
+      },
+      '/api/maintenances': {
+        get: {
+          summary: 'List maintenances',
+          security: [{ bearerAuth: [] }],
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: { data: { type: 'array', items: { $ref: '#/components/schemas/Maintenance' } } },
+                  },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+        post: {
+          summary: 'Schedule maintenance (admin/manager)',
+          security: [{ bearerAuth: [] }],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/CreateMaintenanceRequest' } } },
+          },
+          responses: {
+            201: {
+              description: 'Created',
+              content: {
+                'application/json': {
+                  schema: { type: 'object', properties: { data: { $ref: '#/components/schemas/Maintenance' } } },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            422: { description: 'Validation failed', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+      },
+      '/api/maintenances/{id}': {
+        get: {
+          summary: 'Get maintenance record',
+          security: [{ bearerAuth: [] }],
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: { type: 'object', properties: { data: { $ref: '#/components/schemas/Maintenance' } } },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            404: { description: 'Not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+        put: {
+          summary: 'Update maintenance (admin/manager/tech)',
+          security: [{ bearerAuth: [] }],
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/UpdateMaintenanceRequest' } } },
+          },
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: { type: 'object', properties: { data: { $ref: '#/components/schemas/Maintenance' } } },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            404: { description: 'Not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            422: { description: 'Validation failed', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+        delete: {
+          summary: 'Delete maintenance (admin/manager)',
+          security: [{ bearerAuth: [] }],
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: {
+            204: { description: 'No content' },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            404: { description: 'Not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+      },
+      '/api/reports/assets': {
+        get: {
+          summary: 'Get assets report (admin/manager)',
+          security: [{ bearerAuth: [] }],
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      data: { type: 'array', items: { type: 'object' } }
+                    }
+                  }
+                }
+              }
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+          }
+        }
+      },
+      '/api/reports/maintenances': {
+        get: {
+          summary: 'Get maintenances report (admin/manager)',
+          security: [{ bearerAuth: [] }],
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      data: { type: 'array', items: { type: 'object' } }
+                    }
+                  }
+                }
+              }
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+          }
+        }
+      },
+      '/api/reports/depreciation': {
+        get: {
+          summary: 'Get assets depreciation report (admin/manager)',
+          security: [{ bearerAuth: [] }],
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      data: { type: 'array', items: { type: 'object' } }
+                    }
+                  }
+                }
+              }
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+          }
+        }
+      },
+      '/api/logs': {
+        get: {
+          summary: 'List audit logs (admin)',
+          security: [{ bearerAuth: [] }],
+          parameters: [
+            { name: 'action', in: 'query', required: false, schema: { type: 'string' } },
+            { name: 'actorEmail', in: 'query', required: false, schema: { type: 'string' } },
+            { name: 'startDate', in: 'query', required: false, schema: { type: 'string', format: 'date' } },
+            { name: 'endDate', in: 'query', required: false, schema: { type: 'string', format: 'date' } },
+            { name: 'page', in: 'query', required: false, schema: { type: 'integer', default: 1 } },
+            { name: 'limit', in: 'query', required: false, schema: { type: 'integer', default: 20 } },
+          ],
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      data: {
+                        type: 'array',
+                        items: {
+                          type: 'object',
+                          properties: {
+                            id: { type: 'string' },
+                            actorUserId: { type: ['string', 'null'] },
+                            action: { type: 'string' },
+                            metadata: { type: 'object' },
+                            createdAt: { type: 'string' },
+                            actorEmail: { type: 'string' }
+                          }
+                        }
+                      },
+                      total: { type: 'integer' },
+                      page: { type: 'integer' },
+                      limit: { type: 'integer' }
+                    }
+                  }
+                }
+              }
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+          }
+        }
       },
     },
   },

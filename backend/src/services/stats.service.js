@@ -39,12 +39,28 @@ export function getDashboardStats() {
     };
   });
 
+  const maintenances = db.data.maintenances ?? [];
+  const maintenanceCost = maintenances
+    .filter(m => m.status === 'completed')
+    .reduce((sum, m) => sum + (Number(m.cost) || 0), 0);
+
+  const maintenanceStats = {
+    total: maintenances.length,
+    scheduled: maintenances.filter(m => m.status === 'scheduled').length,
+    inProgress: maintenances.filter(m => m.status === 'in_progress').length,
+    completed: maintenances.filter(m => m.status === 'completed').length,
+    cancelled: maintenances.filter(m => m.status === 'cancelled').length,
+    totalCost: maintenanceCost
+  };
+
   return {
     totalAssets,
     totalEmployees,
     totalDepartments,
     totalValue,
     assetsByStatus,
-    recentActivity
+    recentActivity,
+    maintenanceStats
   };
 }
+

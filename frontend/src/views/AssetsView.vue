@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router';
 import { listAssets, deleteAsset, assignAsset } from '../api/assets.api.js';
 import { listEmployees } from '../api/employees.api.js';
 import { listDepartments } from '../api/departments.api.js';
+import { listMaintenances } from '../api/maintenances.api.js';
 import { useAuthStore } from '../stores/auth.store.js';
 
 const auth = useAuthStore();
@@ -133,6 +134,63 @@ function getStatusBadge(status) {
   }
 }
 
+const showHistoryModal = ref(false);
+const historyTarget = ref(null);
+const allMaintenances = ref([]);
+
+const historyEvents = computed(() => {
+  if (!historyTarget.value) return [];
+  return allMaintenances.value
+    .filter((m) => m.assetId === historyTarget.value.id)
+    .sort((a, b) => new Date(b.scheduledDate) - new Date(a.scheduledDate));
+});
+
+async function openHistoryModal(a) {
+  historyTarget.value = a;
+  showHistoryModal.value = true;
+  try {
+    allMaintenances.value = await listMaintenances();
+  } catch (err) {
+    console.error('Failed to load maintenances', err);
+  }
+}
+
+function closeHistoryModal() {
+  showHistoryModal.value = false;
+  historyTarget.value = null;
+}
+
+function formatMaintDate(isoStr) {
+  if (!isoStr) return '';
+  return new Date(isoStr).toLocaleDateString('es-MX', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+const maintTypeLabels = {
+  preventive: 'Preventivo',
+  corrective: 'Correctivo',
+  predictive: 'Predictivo',
+  upgrade: 'Actualización',
+  other: 'Otro',
+};
+
+const maintStatusLabels = {
+  scheduled: 'Programado',
+  in_progress: 'En Curso',
+  completed: 'Completado',
+  cancelled: 'Cancelado',
+};
+
+const maintStatusColors = {
+  scheduled: '#3b82f6',
+  in_progress: '#d97706',
+  completed: '#16a34a',
+  cancelled: '#dc2626',
+};
+
 onMounted(refresh);
 </script>
 
@@ -197,6 +255,9 @@ onMounted(refresh);
               <button v-if="isAdmin" type="button" class="btn btn-sm btn-outline" @click="openAssignModal(a)">
                 Asignar
               </button>
+              <button type="button" class="btn btn-sm btn-ghost" @click="openHistoryModal(a)">
+                ⚙️ Historial
+              </button>
               <RouterLink v-if="canWrite" :to="`/assets/${a.id}/edit`" class="btn btn-sm btn-ghost" style="text-decoration: none;">Editar</RouterLink>
               <button v-if="canWrite" type="button" class="btn btn-sm btn-ghost" style="color: #dc2626;" @click="onDelete(a)">Eliminar</button>
             </td>
@@ -253,6 +314,87 @@ onMounted(refresh);
             </div>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- History Timeline Modal -->
+    <div v-if="showHistoryModal" class="modal-overlay" @click.self="closeHistoryModal">
+      <div class="modal-box" style="max-width: 550px;">
+        <div class="modal-header">
+          <h2 style="margin: 0; font-size: 18px;">Historial de Mantenimientos</h2>
+          <button class="modal-close" @click="closeHistoryModal">✕</button>
+        </div>
+        <p style="margin: 0 0 20px; font-size: 14px; color: var(--text);">
+          Activo: <strong>{{ historyTarget?.name }}</strong> (<code>{{ historyTarget?.serialNumber }}</code>)
+        </p>
+
+        <!-- Timeline -->
+        <div v-if="historyEvents.length === 0" style="padding: 24px 0; text-align: center; color: var(--text); font-size: 14px;">
+          Este activo no registra mantenimientos aún.
+          <div style="margin-top: 14px;" v-if="canWrite">
+            <RouterLink to="/maintenances" class="btn btn-primary btn-sm" style="text-decoration: none;">
+              Programar Mantenimiento
+            </RouterLink>
+          </div>
+        </div>
+        
+        <div v-else class="timeline-container" style="max-height: 380px; overflow-y: auto; padding: 4px 4px 4px 12px; margin-bottom: 20px;">
+          <div v-for="m in historyEvents" :key="m.id" class="timeline-event" style="display: flex; gap: 16px; position: relative; padding-bottom: 20px;">
+            <!-- Indicator Line and Dot -->
+            <div class="timeline-marker" style="display: flex; flex-direction: column; align-items: center; position: relative; width: 14px; flex-shrink: 0;">
+              <div 
+                class="timeline-dot" 
+                :style="{
+                  width: '12px',
+                  height: '12px',
+                  borderRadius: '50%',
+                  backgroundColor: maintStatusColors[m.status] ?? '#6b7280',
+                  border: '2px solid var(--bg)',
+                  zIndex: 2,
+                  marginTop: '4px'
+                }"
+              ></div>
+              <div 
+                class="timeline-line" 
+                style="position: absolute; top: 12px; bottom: -20px; width: 2px; background: var(--border); z-index: 1;"
+              ></div>
+            </div>
+
+            <!-- Content Card -->
+            <div class="timeline-content" style="flex: 1; background: var(--code-bg); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border);">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 4px;">
+                <span style="font-weight: 600; color: var(--text-h); font-size: 14px;">{{ m.title }}</span>
+                <span 
+                  style="font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 10px; white-space: nowrap;"
+                  :style="{
+                    color: maintStatusColors[m.status],
+                    backgroundColor: maintStatusColors[m.status] + '14',
+                    border: '1px solid ' + maintStatusColors[m.status] + '33'
+                  }"
+                >
+                  {{ maintStatusLabels[m.status] }}
+                </span>
+              </div>
+              <div style="font-size: 12px; color: var(--text); margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 8px;">
+                <span>📅 {{ formatMaintDate(m.scheduledDate) }}</span>
+                <span>•</span>
+                <span>🔧 {{ maintTypeLabels[m.type] }}</span>
+                <span v-if="m.cost">•</span>
+                <span v-if="m.cost" style="font-family: var(--mono); font-weight: 600; color: var(--text-h);">{{ new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(m.cost) }}</span>
+              </div>
+              <p v-if="m.description" style="font-size: 12px; color: var(--text); margin: 0; white-space: pre-line; background: rgba(0,0,0,0.02); padding: 6px 8px; border-radius: 4px;">
+                {{ m.description }}
+              </p>
+              <div v-if="m.technician" style="font-size: 11px; color: var(--text); margin-top: 6px; font-style: italic;">
+                Técnico: {{ m.technician }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 16px;">
+          <button type="button" class="btn btn-ghost" @click="closeHistoryModal">Cerrar</button>
+        </div>
       </div>
     </div>
   </div>

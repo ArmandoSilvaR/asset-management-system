@@ -17,7 +17,8 @@ const stats = ref({
   totalDepartments: 0,
   totalValue: 0,
   assetsByStatus: { available: 0, assigned: 0, maintenance: 0, retired: 0 },
-  recentActivity: []
+  recentActivity: [],
+  maintenanceStats: { total: 0, scheduled: 0, inProgress: 0, completed: 0, cancelled: 0, totalCost: 0 }
 });
 
 const formatter = new Intl.NumberFormat('es-MX', {
@@ -69,11 +70,8 @@ onMounted(() => {
     <div class="dash-header">
       <div>
         <h1 class="dash-title">Hola, {{ userLabel }} 👋</h1>
-        <p class="dash-subtitle">Aquí está el resumen del sistema hoy.</p>
+        <p class="dash-subtitle">Resumen general del estado de activos de la empresa.</p>
       </div>
-      <button class="btn btn-ghost" @click="auth.logout()">
-        Cerrar sesión
-      </button>
     </div>
 
     <div v-if="error" class="alert-error">
@@ -93,25 +91,30 @@ onMounted(() => {
       <div class="kpi-card">
         <div class="kpi-icon" style="color: #10b981; background: rgba(16,185,129,0.15)">💲</div>
         <div class="kpi-info">
-          <div class="kpi-label">Valor del Inventario</div>
+          <div class="kpi-label">Valor de Inventario</div>
           <div v-if="loading" class="skeleton skeleton-text"></div>
           <div v-else class="kpi-value">{{ formatter.format(stats.totalValue) }}</div>
         </div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon" style="color: #3b82f6; background: rgba(59,130,246,0.15)">👥</div>
+        <div class="kpi-icon" style="color: #aa3bff; background: rgba(170, 59, 255, 0.15)">🛠️</div>
         <div class="kpi-info">
-          <div class="kpi-label">Empleados</div>
+          <div class="kpi-label">Servicios Activos</div>
           <div v-if="loading" class="skeleton skeleton-text"></div>
-          <div v-else class="kpi-value">{{ stats.totalEmployees }}</div>
+          <div v-else class="kpi-value">
+            {{ stats.maintenanceStats?.inProgress ?? 0 }}
+            <span style="font-size: 13px; font-weight: normal; color: var(--text)">
+              ({{ stats.maintenanceStats?.scheduled ?? 0 }} prog.)
+            </span>
+          </div>
         </div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon" style="color: #f59e0b; background: rgba(245,158,11,0.15)">🏢</div>
+        <div class="kpi-icon" style="color: #ef4444; background: rgba(239, 68, 68, 0.15)">💸</div>
         <div class="kpi-info">
-          <div class="kpi-label">Departamentos</div>
+          <div class="kpi-label">Gasto Mantenimiento</div>
           <div v-if="loading" class="skeleton skeleton-text"></div>
-          <div v-else class="kpi-value">{{ stats.totalDepartments }}</div>
+          <div v-else class="kpi-value" style="font-size: 22px;">{{ formatter.format(stats.maintenanceStats?.totalCost ?? 0) }}</div>
         </div>
       </div>
     </div>
@@ -163,6 +166,10 @@ onMounted(() => {
             <span class="action-icon">📦</span>
             <span class="action-text">Ver Activos</span>
           </RouterLink>
+          <RouterLink v-if="canManageAssets" to="/maintenances" class="action-card">
+            <span class="action-icon">🛠️</span>
+            <span class="action-text">Mantenimientos</span>
+          </RouterLink>
           <RouterLink v-if="isAdmin" to="/admin/employees" class="action-card">
             <span class="action-icon">👥</span>
             <span class="action-text">Empleados</span>
@@ -171,9 +178,9 @@ onMounted(() => {
             <span class="action-icon">🏢</span>
             <span class="action-text">Departamentos</span>
           </RouterLink>
-          <RouterLink v-if="isAdmin" to="/admin/users" class="action-card">
-            <span class="action-icon">🔒</span>
-            <span class="action-text">Usuarios y Accesos</span>
+          <RouterLink v-if="isAdmin" to="/admin/logs" class="action-card">
+            <span class="action-icon">🛡️</span>
+            <span class="action-text">Auditoría</span>
           </RouterLink>
         </div>
       </div>

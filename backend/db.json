@@ -1,6 +1,16 @@
 {
   "users": [
     {
+      "id": "284c0dc4-2dad-47be-9c76-0afa7f2f957e",
+      "email": "admin@test.com",
+      "passwordHash": "$2b$10$KBbnKu1ICFkAgwuL1.n1HulASTpGHvumNG1kwz7jxYVZb/cJWTI5q",
+      "role": "admin",
+      "isActive": true,
+      "createdAt": "2026-06-04T00:20:17.027Z",
+      "updatedAt": "2026-06-04T00:20:17.027Z",
+      "lastLoginAt": "2026-06-04T00:20:22.363Z"
+    },
+    {
       "id": "a9ddc4c5-a14c-4798-bb14-a66cda8f92ab",
       "email": "user@example.com",
       "passwordHash": "$2b$10$ybJqf9RstpqVvenfy0yPjeLyAEwHgzKF/7AC0PM5M3L7vdSiaybrm",
@@ -47,6 +57,28 @@
   "tickets": [],
   "notifications": [],
   "logs": [
+    {
+      "id": "ca03bd0f-74ef-4f58-9347-ec8c2b6ca06f",
+      "actorUserId": "284c0dc4-2dad-47be-9c76-0afa7f2f957e",
+      "action": "auth.login.success",
+      "metadata": {
+        "email": "admin@test.com",
+        "ip": null,
+        "userAgent": null
+      },
+      "createdAt": "2026-06-04T00:20:22.358Z"
+    },
+    {
+      "id": "c98a2814-4f96-4cd9-9b49-6bf51f849be8",
+      "actorUserId": null,
+      "action": "auth.login.failed",
+      "metadata": {
+        "email": "admin@test.com",
+        "ip": "::ffff:127.0.0.1",
+        "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; es-MX) WindowsPowerShell/5.1.19041.6456"
+      },
+      "createdAt": "2026-06-04T00:19:48.211Z"
+    },
     {
       "id": "86be91b7-9fdc-4680-a456-aca84d9b3109",
       "actorUserId": null,

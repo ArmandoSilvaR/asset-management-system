@@ -61,7 +61,9 @@ async function readNotification(n) {
       notifications.value = notifications.value.map((item) => item.id === n.id ? updated : item);
     }
     // Navigate to source
-    if (n.type === 'maintenance') {
+    if (n.metadata?.ticketId) {
+      router.push('/tickets');
+    } else if (n.type === 'maintenance') {
       router.push('/maintenances');
     } else {
       router.push('/assets');
@@ -137,6 +139,8 @@ onUnmounted(() => {
           <router-link to="/dashboard" class="nav-link" active-class="nav-link--active">Escritorio</router-link>
           <router-link to="/assets" class="nav-link" active-class="nav-link--active">Activos</router-link>
           <router-link to="/maintenances" class="nav-link" active-class="nav-link--active">Mantenimientos</router-link>
+          <router-link to="/tickets" class="nav-link" active-class="nav-link--active">Tickets</router-link>
+          <router-link v-if="canViewReports" to="/calendar" class="nav-link" active-class="nav-link--active">Calendario</router-link>
           <router-link v-if="canViewReports" to="/reports" class="nav-link" active-class="nav-link--active">Reportes</router-link>
           <router-link v-if="isAdmin" to="/admin/employees" class="nav-link" active-class="nav-link--active">Personal</router-link>
           <router-link v-if="isAdmin" to="/admin/departments" class="nav-link" active-class="nav-link--active">Departamentos</router-link>

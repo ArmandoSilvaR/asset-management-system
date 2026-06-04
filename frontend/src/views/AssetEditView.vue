@@ -35,6 +35,9 @@ const form = ref({
   warrantyProvider: '',
   warrantyExpiresAt: '',
   warrantyMonths: '',
+  depreciationMethod: 'straight_line',
+  depreciationUsefulLifeMonths: '',
+  depreciationSalvageValue: 0,
   locationSite: '',
   locationArea: '',
   locationRoom: '',
@@ -46,6 +49,15 @@ function toPayload() {
   if (form.value.warrantyExpiresAt) warranty.expiresAt = form.value.warrantyExpiresAt;
   if (form.value.warrantyMonths !== '') warranty.months = Number(form.value.warrantyMonths);
 
+  const depreciation = {};
+  depreciation.method = form.value.depreciationMethod || 'straight_line';
+  if (form.value.depreciationUsefulLifeMonths !== '') {
+    depreciation.usefulLifeMonths = Number(form.value.depreciationUsefulLifeMonths);
+  }
+  if (form.value.depreciationSalvageValue !== '') {
+    depreciation.salvageValue = Number(form.value.depreciationSalvageValue) || 0;
+  }
+
   return {
     name: form.value.name,
     category: form.value.category,
@@ -56,6 +68,7 @@ function toPayload() {
     purchaseDate: form.value.purchaseDate,
     cost: Number(form.value.cost),
     warranty: Object.keys(warranty).length ? warranty : null,
+    depreciation: Object.keys(depreciation).length ? depreciation : null,
     location: {
       site: form.value.locationSite,
       area: form.value.locationArea || null,
@@ -93,6 +106,9 @@ async function load() {
       form.value.warrantyProvider = a.warranty?.provider ?? '';
       form.value.warrantyExpiresAt = a.warranty?.expiresAt ?? '';
       form.value.warrantyMonths = a.warranty?.months ?? '';
+      form.value.depreciationMethod = a.depreciation?.method ?? 'straight_line';
+      form.value.depreciationUsefulLifeMonths = a.depreciation?.usefulLifeMonths ?? '';
+      form.value.depreciationSalvageValue = a.depreciation?.salvageValue ?? 0;
       form.value.locationSite = a.location?.site ?? '';
       form.value.locationArea = a.location?.area ?? '';
       form.value.locationRoom = a.location?.room ?? '';

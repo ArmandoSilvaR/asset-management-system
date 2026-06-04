@@ -22,6 +22,10 @@ export const createAssetValidator = [
   body('location.room').optional({ nullable: true }).isString().trim(),
   body('assignedToEmployeeId').optional({ nullable: true }).isString().trim(),
   body('assignedToDeptId').optional({ nullable: true }).isString().trim(),
+  body('depreciation').optional({ nullable: true }).isObject(),
+  body('depreciation.method').optional().isIn(['straight_line']),
+  body('depreciation.usefulLifeMonths').optional({ nullable: true }).isInt({ min: 1 }),
+  body('depreciation.salvageValue').optional({ nullable: true }).isFloat({ min: 0 }),
 ];
 
 export const updateAssetValidator = [
@@ -42,6 +46,10 @@ export const updateAssetValidator = [
   body('location.room').optional({ nullable: true }).isString().trim(),
   body('assignedToEmployeeId').optional({ nullable: true }).isString().trim(),
   body('assignedToDeptId').optional({ nullable: true }).isString().trim(),
+  body('depreciation').optional({ nullable: true }).isObject(),
+  body('depreciation.method').optional().isIn(['straight_line']),
+  body('depreciation.usefulLifeMonths').optional({ nullable: true }).isInt({ min: 1 }),
+  body('depreciation.salvageValue').optional({ nullable: true }).isFloat({ min: 0 }),
 ];
 
 export const assignAssetValidator = [
@@ -49,5 +57,4 @@ export const assignAssetValidator = [
   body('deptId').optional({ nullable: true }).isString().trim(),
   body('notes').optional({ nullable: true }).isString().trim(),
 ];
-
 

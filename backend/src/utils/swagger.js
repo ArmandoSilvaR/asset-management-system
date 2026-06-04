@@ -60,6 +60,8 @@ export const swaggerSpec = swaggerJSDoc({
             cost: { type: 'number' },
             warranty: { type: ['object', 'null'] },
             location: { type: 'object' },
+            assignedToEmployeeId: { type: ['string', 'null'] },
+            assignedToDeptId: { type: ['string', 'null'] },
             createdAt: { type: 'string' },
             updatedAt: { type: 'string' },
           },
@@ -77,6 +79,8 @@ export const swaggerSpec = swaggerJSDoc({
             cost: { type: 'number' },
             warranty: { type: ['object', 'null'] },
             location: { type: 'object' },
+            assignedToEmployeeId: { type: ['string', 'null'] },
+            assignedToDeptId: { type: ['string', 'null'] },
           },
         },
         UpdateAssetRequest: {
@@ -91,6 +95,26 @@ export const swaggerSpec = swaggerJSDoc({
             cost: { type: 'number' },
             warranty: { type: ['object', 'null'] },
             location: { type: 'object' },
+            assignedToEmployeeId: { type: ['string', 'null'] },
+            assignedToDeptId: { type: ['string', 'null'] },
+          },
+        },
+        AssignAssetRequest: {
+          type: 'object',
+          properties: {
+            employeeId: { type: ['string', 'null'] },
+            deptId: { type: ['string', 'null'] },
+            notes: { type: ['string', 'null'] },
+          },
+        },
+        AssetHistoryEntry: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            assetId: { type: 'string' },
+            action: { type: 'string' },
+            metadata: { type: 'object' },
+            createdAt: { type: 'string' },
           },
         },
         User: {
@@ -215,6 +239,118 @@ export const swaggerSpec = swaggerJSDoc({
             cost: { type: 'number' },
             technician: { type: 'string' },
             postMaintenanceStatus: { type: 'string', enum: ['available', 'retired'] },
+          },
+        },
+        Employee: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            firstName: { type: 'string' },
+            lastName: { type: 'string' },
+            employeeCode: { type: ['string', 'null'] },
+            jobTitle: { type: ['string', 'null'] },
+            departmentId: { type: ['string', 'null'] },
+            userId: { type: ['string', 'null'] },
+            phone: { type: ['string', 'null'] },
+            isActive: { type: 'boolean' },
+            createdAt: { type: 'string' },
+            updatedAt: { type: 'string' },
+          },
+        },
+        CreateEmployeeRequest: {
+          type: 'object',
+          required: ['firstName', 'lastName'],
+          properties: {
+            firstName: { type: 'string' },
+            lastName: { type: 'string' },
+            employeeCode: { type: 'string' },
+            jobTitle: { type: 'string' },
+            departmentId: { type: 'string' },
+            userId: { type: 'string' },
+            phone: { type: 'string' },
+            isActive: { type: 'boolean' },
+          },
+        },
+        UpdateEmployeeRequest: {
+          type: 'object',
+          properties: {
+            firstName: { type: 'string' },
+            lastName: { type: 'string' },
+            employeeCode: { type: 'string' },
+            jobTitle: { type: 'string' },
+            departmentId: { type: 'string' },
+            userId: { type: 'string' },
+            phone: { type: 'string' },
+            isActive: { type: 'boolean' },
+          },
+        },
+        Notification: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            title: { type: 'string' },
+            message: { type: 'string' },
+            type: { type: 'string', enum: ['info', 'warning', 'critical'] },
+            targetRole: { type: ['string', 'null'] },
+            userId: { type: ['string', 'null'] },
+            read: { type: 'boolean' },
+            metadata: { type: 'object' },
+            createdAt: { type: 'string' },
+          },
+        },
+        Ticket: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            assetId: { type: 'string' },
+            title: { type: 'string' },
+            description: { type: 'string' },
+            priority: { type: 'string', enum: ['low', 'medium', 'high', 'critical'] },
+            status: { type: 'string', enum: ['open', 'in_progress', 'resolved', 'closed'] },
+            reportedByUserId: { type: 'string' },
+            assignedToUserId: { type: ['string', 'null'] },
+            resolutionNotes: { type: ['string', 'null'] },
+            assetName: { type: ['string', 'null'] },
+            assetSerialNumber: { type: ['string', 'null'] },
+            reportedByEmail: { type: ['string', 'null'] },
+            assignedToEmail: { type: ['string', 'null'] },
+            createdAt: { type: 'string' },
+            updatedAt: { type: 'string' },
+            resolvedAt: { type: ['string', 'null'] },
+            closedAt: { type: ['string', 'null'] },
+          },
+        },
+        CreateTicketRequest: {
+          type: 'object',
+          required: ['assetId', 'title', 'description'],
+          properties: {
+            assetId: { type: 'string' },
+            title: { type: 'string' },
+            description: { type: 'string' },
+            priority: { type: 'string', enum: ['low', 'medium', 'high', 'critical'] },
+          },
+        },
+        UpdateTicketRequest: {
+          type: 'object',
+          properties: {
+            status: { type: 'string', enum: ['open', 'in_progress', 'resolved', 'closed'] },
+            priority: { type: 'string', enum: ['low', 'medium', 'high', 'critical'] },
+            assignedToUserId: { type: ['string', 'null'] },
+            resolutionNotes: { type: ['string', 'null'] },
+          },
+        },
+        Stats: {
+          type: 'object',
+          properties: {
+            totalAssets: { type: 'integer' },
+            availableAssets: { type: 'integer' },
+            assignedAssets: { type: 'integer' },
+            maintenanceAssets: { type: 'integer' },
+            retiredAssets: { type: 'integer' },
+            totalMaintenances: { type: 'integer' },
+            pendingMaintenances: { type: 'integer' },
+            completedMaintenances: { type: 'integer' },
+            totalCost: { type: 'number' },
           },
         },
       },
@@ -449,6 +585,53 @@ export const swaggerSpec = swaggerJSDoc({
           },
         },
       },
+      '/api/assets/{id}/history': {
+        get: {
+          summary: 'Get asset history (admin/manager)',
+          security: [{ bearerAuth: [] }],
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: { data: { type: 'array', items: { $ref: '#/components/schemas/AssetHistoryEntry' } } },
+                  },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+      },
+      '/api/assets/{id}/assign': {
+        post: {
+          summary: 'Assign asset to employee or department (admin)',
+          security: [{ bearerAuth: [] }],
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/AssignAssetRequest' } } },
+          },
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: { type: 'object', properties: { data: { $ref: '#/components/schemas/Asset' } } },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            404: { description: 'Not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            422: { description: 'Validation failed', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+      },
       '/api/departments': {
         get: {
           summary: 'List departments',
@@ -530,6 +713,91 @@ export const swaggerSpec = swaggerJSDoc({
             403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
             404: { description: 'Not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
             409: { description: 'Name/code already in use', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            422: { description: 'Validation failed', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+      },
+      '/api/employees': {
+        get: {
+          summary: 'List employees (admin/manager)',
+          security: [{ bearerAuth: [] }],
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: { data: { type: 'array', items: { $ref: '#/components/schemas/Employee' } } },
+                  },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+        post: {
+          summary: 'Create employee (admin)',
+          security: [{ bearerAuth: [] }],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/CreateEmployeeRequest' } } },
+          },
+          responses: {
+            201: {
+              description: 'Created',
+              content: {
+                'application/json': {
+                  schema: { type: 'object', properties: { data: { $ref: '#/components/schemas/Employee' } } },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            422: { description: 'Validation failed', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+      },
+      '/api/employees/{id}': {
+        get: {
+          summary: 'Get employee (admin/manager)',
+          security: [{ bearerAuth: [] }],
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: { type: 'object', properties: { data: { $ref: '#/components/schemas/Employee' } } },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            404: { description: 'Not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+        put: {
+          summary: 'Update employee (admin)',
+          security: [{ bearerAuth: [] }],
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/UpdateEmployeeRequest' } } },
+          },
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: { type: 'object', properties: { data: { $ref: '#/components/schemas/Employee' } } },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            404: { description: 'Not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
             422: { description: 'Validation failed', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
           },
         },
@@ -625,6 +893,183 @@ export const swaggerSpec = swaggerJSDoc({
             401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
             403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
             404: { description: 'Not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+      },
+      '/api/notifications': {
+        get: {
+          summary: 'List notifications',
+          security: [{ bearerAuth: [] }],
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: { data: { type: 'array', items: { $ref: '#/components/schemas/Notification' } } },
+                  },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+      },
+      '/api/notifications/read-all': {
+        put: {
+          summary: 'Mark all notifications as read',
+          security: [{ bearerAuth: [] }],
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      data: {
+                        type: 'object',
+                        properties: { success: { type: 'boolean' } },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+      },
+      '/api/notifications/{id}/read': {
+        put: {
+          summary: 'Mark notification as read',
+          security: [{ bearerAuth: [] }],
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: { type: 'object', properties: { data: { $ref: '#/components/schemas/Notification' } } },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            404: { description: 'Not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+      },
+      '/api/notifications/{id}': {
+        delete: {
+          summary: 'Delete notification',
+          security: [{ bearerAuth: [] }],
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: {
+            204: { description: 'No content' },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            404: { description: 'Not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+      },
+      '/api/tickets': {
+        get: {
+          summary: 'List support tickets',
+          security: [{ bearerAuth: [] }],
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: { data: { type: 'array', items: { $ref: '#/components/schemas/Ticket' } } },
+                  },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+        post: {
+          summary: 'Create support ticket',
+          security: [{ bearerAuth: [] }],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/CreateTicketRequest' } } },
+          },
+          responses: {
+            201: {
+              description: 'Created',
+              content: {
+                'application/json': {
+                  schema: { type: 'object', properties: { data: { $ref: '#/components/schemas/Ticket' } } },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            404: { description: 'Asset not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            422: { description: 'Validation failed', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+      },
+      '/api/tickets/{id}': {
+        get: {
+          summary: 'Get support ticket',
+          security: [{ bearerAuth: [] }],
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: { type: 'object', properties: { data: { $ref: '#/components/schemas/Ticket' } } },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            404: { description: 'Not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+        put: {
+          summary: 'Update support ticket (admin/manager/tech)',
+          security: [{ bearerAuth: [] }],
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/UpdateTicketRequest' } } },
+          },
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: { type: 'object', properties: { data: { $ref: '#/components/schemas/Ticket' } } },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            403: { description: 'Forbidden', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            404: { description: 'Not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+            422: { description: 'Validation failed', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          },
+        },
+      },
+      '/api/stats': {
+        get: {
+          summary: 'Get dashboard stats',
+          security: [{ bearerAuth: [] }],
+          responses: {
+            200: {
+              description: 'OK',
+              content: {
+                'application/json': {
+                  schema: { type: 'object', properties: { data: { $ref: '#/components/schemas/Stats' } } },
+                },
+              },
+            },
+            401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
           },
         },
       },
@@ -748,4 +1193,3 @@ export const swaggerSpec = swaggerJSDoc({
   },
   apis: [],
 });
-

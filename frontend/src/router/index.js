@@ -8,6 +8,8 @@ import AssetEditView from '../views/AssetEditView.vue';
 import AdminDepartmentsView from '../views/AdminDepartmentsView.vue';
 import AdminEmployeesView from '../views/AdminEmployeesView.vue';
 import MaintenancesView from '../views/MaintenancesView.vue';
+import CalendarView from '../views/CalendarView.vue';
+import TicketsView from '../views/TicketsView.vue';
 import NotificationsView from '../views/NotificationsView.vue';
 import ReportsView from '../views/ReportsView.vue';
 import AdminLogsView from '../views/AdminLogsView.vue';
@@ -46,6 +48,18 @@ const router = createRouter({
       path: '/maintenances',
       name: 'maintenances',
       component: MaintenancesView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/calendar',
+      name: 'calendar',
+      component: CalendarView,
+      meta: { requiresAuth: true, roles: ['admin', 'manager'] },
+    },
+    {
+      path: '/tickets',
+      name: 'tickets',
+      component: TicketsView,
       meta: { requiresAuth: true },
     },
     {
@@ -112,4 +126,3 @@ router.beforeEach(async (to) => {
 });
 
 export default router;
-

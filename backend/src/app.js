@@ -11,6 +11,7 @@ import maintenanceRoutes from './routes/maintenance.routes.js';
 import notificationRoutes from './routes/notification.routes.js';
 import reportRoutes from './routes/report.routes.js';
 import logRoutes from './routes/log.routes.js';
+import ticketRoutes from './routes/ticket.routes.js';
 import { notFoundHandler } from './middleware/notFound.middleware.js';
 import { errorHandler } from './middleware/error.middleware.js';
 
@@ -30,13 +31,10 @@ app.use('/api/departments', departmentRoutes);
 app.use('/api/employees', employeeRoutes);
 app.use('/api/maintenances', maintenanceRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/tickets', ticketRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/logs', logRoutes);
-
-
-
-
 app.use('/api/docs', docsRoutes);
 
 app.use(notFoundHandler);

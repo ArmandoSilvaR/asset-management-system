@@ -1,4 +1,5 @@
 import { db } from '../database/db.js';
+import { calculateAssetDepreciation } from './depreciation.service.js';
 
 export async function getAssetsReport() {
   const assets = db.data.assets ?? [];
@@ -48,44 +49,10 @@ export async function getMaintenancesReport() {
 
 export async function getDepreciationReport() {
   const assets = db.data.assets ?? [];
-  const now = new Date();
 
   return assets.map((asset) => {
     const cost = Number(asset.cost) || 0;
-    const cat = String(asset.category ?? '').toLowerCase();
-    
-    // Determine useful life based on standard categories (in months)
-    let usefulLife = 60; // Default: 5 years
-    if (cat.includes('comput') || cat.includes('tecnol') || cat.includes('hardware') || cat.includes('sof')) {
-      usefulLife = 36; // 3 years
-    } else if (cat.includes('mueb') || cat.includes('ofic') || cat.includes('mobil')) {
-      usefulLife = 120; // 10 years
-    } else if (cat.includes('vehic') || cat.includes('transp') || cat.includes('auto')) {
-      usefulLife = 60; // 5 years
-    } else if (cat.includes('maquin') || cat.includes('equip') || cat.includes('herram')) {
-      usefulLife = 120; // 10 years
-    } else if (cat.includes('edific') || cat.includes('inmueb') || cat.includes('const')) {
-      usefulLife = 240; // 20 years
-    }
-
-    // Calculate months elapsed since purchaseDate to now
-    let elapsedMonths = 0;
-    if (asset.purchaseDate) {
-      const pDate = new Date(asset.purchaseDate);
-      if (!isNaN(pDate.getTime())) {
-        elapsedMonths = (now.getFullYear() - pDate.getFullYear()) * 12 + (now.getMonth() - pDate.getMonth());
-        if (elapsedMonths < 0) elapsedMonths = 0;
-      }
-    }
-
-    // Monthly depreciation rate
-    const monthlyRate = cost / usefulLife;
-    
-    // Accumulated depreciation (cannot exceed cost)
-    const accumulatedDepreciation = Math.min(cost, monthlyRate * elapsedMonths);
-    
-    // Net book value (residual value of 0)
-    const bookValue = Math.max(0, cost - accumulatedDepreciation);
+    const depreciation = calculateAssetDepreciation(asset);
 
     return {
       id: asset.id,
@@ -94,11 +61,8 @@ export async function getDepreciationReport() {
       serialNumber: asset.serialNumber,
       purchaseDate: asset.purchaseDate,
       cost,
-      usefulLifeMonths: usefulLife,
-      elapsedMonths,
-      accumulatedDepreciation: Math.round(accumulatedDepreciation * 100) / 100,
-      bookValue: Math.round(bookValue * 100) / 100,
       status: asset.status,
+      ...depreciation,
     };
   });
 }

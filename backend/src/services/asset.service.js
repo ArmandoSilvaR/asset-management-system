@@ -43,6 +43,7 @@ export async function createAsset(input) {
     purchaseDate: input.purchaseDate,
     cost: input.cost,
     warranty: input.warranty ?? null,
+    depreciation: input.depreciation ?? null,
     location: input.location,
     createdAt: ts,
     updatedAt: ts,
@@ -142,5 +143,4 @@ export async function getAssetHistory(id) {
     };
   }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 }
-
 

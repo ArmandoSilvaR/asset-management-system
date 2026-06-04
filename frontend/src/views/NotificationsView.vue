@@ -67,7 +67,9 @@ function flashSuccess(msg) {
 }
 
 function navigateToSource(n) {
-  if (n.type === 'maintenance' && n.metadata?.maintenanceId) {
+  if (n.metadata?.ticketId) {
+    router.push('/tickets');
+  } else if (n.type === 'maintenance' && n.metadata?.maintenanceId) {
     router.push('/maintenances');
   } else if (n.type === 'warranty' && n.metadata?.assetId) {
     router.push('/assets');
